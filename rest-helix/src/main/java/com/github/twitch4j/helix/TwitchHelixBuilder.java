@@ -11,7 +11,9 @@ import com.github.twitch4j.common.util.BucketUtils;
 import com.github.twitch4j.common.util.CryptoUtils;
 import com.github.twitch4j.common.util.ThreadUtils;
 import com.github.twitch4j.common.util.TypeConvert;
+import com.github.twitch4j.helix.domain.CustomPowerup;
 import com.github.twitch4j.helix.domain.CustomReward;
+import com.github.twitch4j.helix.interceptor.CustomPowerupEncodeMixIn;
 import com.github.twitch4j.helix.interceptor.CustomRewardEncodeMixIn;
 import com.github.twitch4j.helix.interceptor.TwitchHelixClientIdInterceptor;
 import com.github.twitch4j.helix.interceptor.TwitchHelixDecoder;
@@ -177,7 +179,9 @@ public class TwitchHelixBuilder {
 
         // Jackson ObjectMapper
         ObjectMapper mapper = TypeConvert.getObjectMapper();
-        ObjectMapper serializer = mapper.copy().addMixIn(CustomReward.class, CustomRewardEncodeMixIn.class);
+        ObjectMapper serializer = mapper.copy()
+            .addMixIn(CustomReward.class, CustomRewardEncodeMixIn.class)
+            .addMixIn(CustomPowerup.class, CustomPowerupEncodeMixIn.class);
 
         // Create HttpClient with proxy
         okhttp3.OkHttpClient.Builder clientBuilder = new okhttp3.OkHttpClient.Builder();
