@@ -140,12 +140,94 @@ public interface TwitchHelix {
      * @return {@link CustomPowerupList}
      * @see com.github.twitch4j.auth.domain.TwitchScopes#HELIX_BITS_READ
      */
-    @RequestLine("GET /bits/custom_power_ups?broadcaster_id={broadcaster_id}&id={id}")
+    default HystrixCommand<CustomPowerupList> getCustomPowerups(String authToken, String broadcasterId, List<String> ids) {
+        return getCustomPowerups(authToken, broadcasterId, ids, null);
+    }
+
+    /**
+     * Gets the custom Power-ups that the specified broadcaster created.
+     *
+     * @param authToken             User access token from the broadcaster with the bits:read scope
+     * @param broadcasterId         The ID of the broadcaster whose custom Power-ups you want to get. This ID must match the user ID found in the OAuth token.
+     * @param ids                   Optional IDs to filter the Power-ups by. Maximum: 50. If none of the IDs were found, the response is 404 Not Found.
+     * @param onlyManageableRewards Optional: When set to true, only returns custom Power-ups that the calling client_id can manage. Default: false.
+     * @return {@link CustomPowerupList}
+     * @see com.github.twitch4j.auth.domain.TwitchScopes#HELIX_BITS_READ
+     * @see com.github.twitch4j.auth.domain.TwitchScopes#HELIX_CHANNEL_POWER_UPS_MANAGE
+     */
+    @RequestLine("GET /bits/custom_power_ups?broadcaster_id={broadcaster_id}&id={id}&only_manageable_rewards={only_manageable_rewards}")
     @Headers("Authorization: Bearer {token}")
     HystrixCommand<CustomPowerupList> getCustomPowerups(
         @Param("token") String authToken,
         @Param("broadcaster_id") String broadcasterId,
-        @Param("id") List<String> ids
+        @Param("id") Collection<String> ids,
+        @Param("only_manageable_rewards") Boolean onlyManageableRewards
+    );
+
+    /**
+     * Creates a custom Power-up on a channel.
+     * <p>
+     * Required body fields: title, bits.
+     * Only custom Power-ups created programmatically by the same client_id can later be updated or deleted.
+     *
+     * @param authToken     User access token for the broadcaster (scope: channel:manage:power_ups).
+     * @param broadcasterId The id of the target channel, which must match the token user id.
+     * @param newPowerup    The custom Power-up to create.
+     * @return {@link CustomPowerupList}
+     * @see com.github.twitch4j.auth.domain.TwitchScopes#HELIX_CHANNEL_POWER_UPS_MANAGE
+     */
+    @RequestLine("POST /bits/custom_power_ups?broadcaster_id={broadcaster_id}")
+    @Headers({
+        "Authorization: Bearer {token}",
+        "Content-Type: application/json"
+    })
+    HystrixCommand<CustomPowerupList> createCustomPowerup(
+        @Param("token") String authToken,
+        @Param("broadcaster_id") String broadcasterId,
+        CustomPowerup newPowerup
+    );
+
+    /**
+     * Updates a custom Power-up created on a channel.
+     * <p>
+     * Only custom Power-ups created programmatically by the same client_id can be updated.
+     *
+     * @param authToken      User access token for the broadcaster (scope: channel:manage:power_ups).
+     * @param broadcasterId  The id of the target channel, which must match the token user id.
+     * @param powerupId      ID of the custom Power-up to update.
+     * @param updatedPowerup A CustomPowerup object with specific field(s) updated.
+     * @return {@link CustomPowerupList}
+     * @see com.github.twitch4j.auth.domain.TwitchScopes#HELIX_CHANNEL_POWER_UPS_MANAGE
+     */
+    @RequestLine("PATCH /bits/custom_power_ups?broadcaster_id={broadcaster_id}&id={id}")
+    @Headers({
+        "Authorization: Bearer {token}",
+        "Content-Type: application/json"
+    })
+    HystrixCommand<CustomPowerupList> updateCustomPowerup(
+        @Param("token") String authToken,
+        @Param("broadcaster_id") String broadcasterId,
+        @Param("id") String powerupId,
+        CustomPowerup updatedPowerup
+    );
+
+    /**
+     * Deletes a custom Power-up on a channel.
+     * <p>
+     * Only custom Power-ups created programmatically by the same client_id can be deleted.
+     *
+     * @param authToken     User access token for the broadcaster (scope: channel:manage:power_ups).
+     * @param broadcasterId The id of the target channel, which must match the token user id.
+     * @param powerupId     ID of the custom Power-up to delete.
+     * @return 204 No Content upon a successful deletion
+     * @see com.github.twitch4j.auth.domain.TwitchScopes#HELIX_CHANNEL_POWER_UPS_MANAGE
+     */
+    @RequestLine("DELETE /bits/custom_power_ups?broadcaster_id={broadcaster_id}&id={id}")
+    @Headers("Authorization: Bearer {token}")
+    HystrixCommand<Void> deleteCustomPowerup(
+        @Param("token") String authToken,
+        @Param("broadcaster_id") String broadcasterId,
+        @Param("id") String powerupId
     );
 
     /**

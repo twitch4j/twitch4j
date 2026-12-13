@@ -33,6 +33,7 @@ public enum TwitchScopes {
     HELIX_CHANNEL_GUEST_STAR_READ("channel:read:guest_star"),
     HELIX_CHANNEL_HYPE_TRAIN_READ("channel:read:hype_train"),
     HELIX_CHANNEL_MODS_MANAGE("channel:manage:moderators"),
+    HELIX_CHANNEL_POWER_UPS_MANAGE("channel:manage:power_ups"),
     HELIX_CHANNEL_POLLS_MANAGE("channel:manage:polls"),
     HELIX_CHANNEL_POLLS_READ("channel:read:polls"),
     HELIX_CHANNEL_PREDICTIONS_MANAGE("channel:manage:predictions"),
