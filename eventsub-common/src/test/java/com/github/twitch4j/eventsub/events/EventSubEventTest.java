@@ -311,7 +311,7 @@ public class EventSubEventTest {
     @DisplayName("Deserialize ChannelSubscribeEvent")
     public void deserializeComplexUserChannelEvent2() {
         ChannelSubscribeEvent event = jsonToObject(
-            "{\"user_id\":\"1234\",\"user_name\":\"cool_user\",\"broadcaster_user_id\":\"1337\",\"broadcaster_user_name\":\"cooler_user\",\"tier\":\"1000\",\"is_gift\":false}",
+            "{\"user_id\":\"1234\",\"user_name\":\"cool_user\",\"broadcaster_user_id\":\"1337\",\"broadcaster_user_name\":\"cooler_user\",\"tier\":\"1000\",\"is_gift\":false,\"is_free_trial\":true}",
             ChannelSubscribeEvent.class
         );
 
@@ -321,6 +321,7 @@ public class EventSubEventTest {
         assertEquals("cooler_user", event.getBroadcasterUserName());
         assertEquals(SubscriptionPlan.TIER1, event.getTier());
         assertEquals(false, event.isGift());
+        assertEquals(true, event.isFreeTrial());
     }
 
     @Test

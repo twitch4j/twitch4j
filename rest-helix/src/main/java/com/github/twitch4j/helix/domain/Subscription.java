@@ -23,6 +23,13 @@ public class Subscription {
     /** Determines if the subscription is a gift subscription. */
     private Boolean isGift;
 
+    /**
+     * Whether the user is in a free trial period. Can be null.
+     *
+     * @see <a href="https://dev.twitch.tv/docs/change-log/">Twitch docs changelog 2026-12-11</a>
+     */
+    private Boolean isFreeTrial;
+
     /** ID of the user who gifted the sub. */
     private String gifterId;
 

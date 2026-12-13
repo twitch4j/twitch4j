@@ -31,4 +31,13 @@ public class ChannelUnsubscribeEvent extends EventSubUserChannelEvent {
     @JsonProperty("is_gift")
     private Boolean isGift;
 
+    /**
+     * Whether the subscription that ended was a free trial the user never paid for.
+     *
+     * @see <a href="https://dev.twitch.tv/docs/change-log/">Twitch docs changelog 2026-12-11</a>
+     */
+    @Accessors(fluent = true)
+    @JsonProperty("is_free_trial")
+    private Boolean isFreeTrial;
+
 }
