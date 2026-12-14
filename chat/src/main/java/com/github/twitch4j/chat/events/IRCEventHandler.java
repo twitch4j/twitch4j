@@ -241,8 +241,11 @@ public class IRCEventHandler {
                 Integer multiMonthDuration = Math.max(Integer.parseInt(event.getTagValue("msg-param-multimonth-duration").orElse("1")), 1);
                 Integer multiMonthTenure = Integer.parseInt(event.getTagValue("msg-param-multimonth-tenure").orElse("0"));
 
+                // Included only with sub/resub when the notice is a free trial start
+                Boolean isFreeTrial = StringUtils.equalsIgnoreCase("true", event.getRawTag("msg-param-is-free-trial")) ? Boolean.TRUE : null;
+
                 // Dispatch Event
-                eventManager.publish(new SubscriptionEvent(event, channel, user, subPlan, event.getMessage(), cumulativeMonths, false, null, streak, null, multiMonthDuration, multiMonthTenure, event.getFlags(), null));
+                eventManager.publish(new SubscriptionEvent(event, channel, user, subPlan, event.getMessage(), cumulativeMonths, false, null, isFreeTrial, streak, null, multiMonthDuration, multiMonthTenure, event.getFlags(), null));
                 return true;
             }
             // Receive Gifted Sub
@@ -267,7 +270,7 @@ public class IRCEventHandler {
                 Integer multiMonthTenure = StringUtils.isEmpty(multiTenureParam) ? null : Integer.parseInt(multiTenureParam);
 
                 // Dispatch Event
-                eventManager.publish(new SubscriptionEvent(event, channel, user, subPlan, event.getMessage(), subStreak, true, giftedBy != null ? giftedBy : ANONYMOUS_GIFTER, 0, giftMonths, giftMonths, multiMonthTenure, event.getFlags(), giftId));
+                eventManager.publish(new SubscriptionEvent(event, channel, user, subPlan, event.getMessage(), subStreak, true, giftedBy != null ? giftedBy : ANONYMOUS_GIFTER, null, 0, giftMonths, giftMonths, multiMonthTenure, event.getFlags(), giftId));
                 return true;
             }
             // Gift X Subs

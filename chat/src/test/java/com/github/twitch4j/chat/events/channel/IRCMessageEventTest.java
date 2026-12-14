@@ -18,6 +18,7 @@ import static com.github.twitch4j.chat.util.MessageParser.parse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("unittest")
@@ -244,6 +245,62 @@ public class IRCMessageEventTest {
         assertEquals("1", e.getSourceBadges().get().get("glitchcon2020"));
         Map<String, String> badgeInfo = e.getSourceBadgeInfo().orElse(null);
         assertTrue(badgeInfo == null || badgeInfo.isEmpty());
+    }
+
+    @Test
+    @DisplayName("Tests that USERNOTICE sub free trial maps msg-param-is-free-trial onto SubscriptionEvent")
+    void parseFreeTrialSubscription() {
+        IRCMessageEvent raw = parse("@badge-info=subscriber/0;badges=subscriber/0,premium/1;color=#0000FF;display-name=TrialUser;emotes=;" +
+            "flags=;id=d4e5f6a7-b8c9-0123-def0-456789abcdef;login=trialuser;mod=0;msg-id=sub;msg-param-cumulative-months=1;" +
+            "msg-param-is-free-trial=true;msg-param-months=0;msg-param-multimonth-duration=1;msg-param-multimonth-tenure=0;" +
+            "msg-param-should-share-streak=0;msg-param-sub-plan-name=Channel\\sSubscription\\s(dallas);" +
+            "msg-param-sub-plan=1000;msg-param-was-gifted=false;room-id=12345678;subscriber=1;" +
+            "system-msg=TrialUser\\ssubscribed\\swith\\sa\\sTier\\s1\\ssub.;tmi-sent-ts=1765440000000;turbo=0;user-id=87654321;user-type= " +
+            ":tmi.twitch.tv USERNOTICE #dallas");
+        assertNotNull(raw);
+
+        EventManager eventManager = EventManagerUtils.initializeEventManager(SimpleEventHandler.class);
+        new IRCEventHandler(eventManager);
+
+        List<SubscriptionEvent> events = new ArrayList<>(1);
+        eventManager.onEvent(SubscriptionEvent.class, events::add);
+
+        eventManager.publish(raw);
+
+        assertEquals(1, events.size());
+        SubscriptionEvent e = events.get(0);
+        assertEquals("trialuser", e.getUser().getName());
+        assertEquals("1000", e.getSubscriptionPlan());
+        assertEquals(Boolean.TRUE, e.isFreeTrial());
+        assertFalse(e.getGifted());
+    }
+
+    @Test
+    @DisplayName("Tests that USERNOTICE resub without free trial leaves isFreeTrial null")
+    void parsePaidResubscriptionOmitsFreeTrial() {
+        IRCMessageEvent raw = parse("@badge-info=subscriber/12;badges=subscriber/12;color=#0000FF;display-name=PaidUser;emotes=;" +
+            "flags=;id=a1b2c3d4-e5f6-7890-abcd-ef1234567890;login=paiduser;mod=0;msg-id=resub;msg-param-cumulative-months=12;" +
+            "msg-param-months=0;msg-param-multimonth-duration=1;msg-param-multimonth-tenure=0;" +
+            "msg-param-should-share-streak=1;msg-param-streak-months=12;msg-param-sub-plan-name=Channel\\sSubscription\\s(dallas);" +
+            "msg-param-sub-plan=1000;msg-param-was-gifted=false;room-id=12345678;subscriber=1;" +
+            "system-msg=PaidUser\\ssubscribed\\sfor\\s12\\smonths!;tmi-sent-ts=1765440000000;turbo=0;user-id=11223344;user-type= " +
+            ":tmi.twitch.tv USERNOTICE #dallas :Thanks for the stream!");
+        assertNotNull(raw);
+
+        EventManager eventManager = EventManagerUtils.initializeEventManager(SimpleEventHandler.class);
+        new IRCEventHandler(eventManager);
+
+        List<SubscriptionEvent> events = new ArrayList<>(1);
+        eventManager.onEvent(SubscriptionEvent.class, events::add);
+
+        eventManager.publish(raw);
+
+        assertEquals(1, events.size());
+        SubscriptionEvent e = events.get(0);
+        assertEquals("paiduser", e.getUser().getName());
+        assertEquals(12, e.getMonths());
+        assertNull(e.isFreeTrial());
+        assertEquals("Thanks for the stream!", e.getMessage().orElse(null));
     }
 
     @Test
