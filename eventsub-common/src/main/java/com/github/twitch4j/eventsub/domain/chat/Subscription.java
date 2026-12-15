@@ -30,4 +30,13 @@ public class Subscription {
     @JsonProperty("is_prime")
     private Boolean isPrime;
 
+    /**
+     * Whether this notice is for the start of a free trial subscription.
+     *
+     * @see <a href="https://dev.twitch.tv/docs/change-log/">Twitch docs changelog 2026-12-11</a>
+     */
+    @Accessors(fluent = true)
+    @JsonProperty("is_free_trial")
+    private Boolean isFreeTrial;
+
 }

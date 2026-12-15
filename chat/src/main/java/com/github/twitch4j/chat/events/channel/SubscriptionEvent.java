@@ -11,6 +11,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.Value;
+import lombok.experimental.Accessors;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -64,6 +65,17 @@ public class SubscriptionEvent extends AbstractChannelEvent implements Replyable
      * Was this sub gifted?
      */
     Boolean gifted;
+
+    /**
+     * Whether the subscription starts as a free trial, before the first payment.
+     * <p>
+     * Present for {@code sub}/{@code resub} USERNOTICE messages when the notice is a free trial start.
+     *
+     * @see <a href="https://dev.twitch.tv/docs/chat/irc/#usernotice-tags">Twitch IRC USERNOTICE tags</a>
+     */
+    @Nullable
+    @Accessors(fluent = true)
+    Boolean isFreeTrial;
 
     /**
      * User that gifted the sub
@@ -120,6 +132,7 @@ public class SubscriptionEvent extends AbstractChannelEvent implements Replyable
      * @param months             Cumulative number of months user has been subscribed (not consecutive)
      * @param gifted             Is gifted?
      * @param giftedBy           User that gifted the sub
+     * @param isFreeTrial        Whether this is a free trial start; null when the IRC tag is absent
      * @param subStreak          Consecutive number of months user has been subscribed (not cumulative); 0 if no streak or user chooses not to share their streak
      * @param giftMonths         The number of months gifted as part of a single, multi-month gift
      * @param multiMonthDuration The number of subscription months just purchased
@@ -128,7 +141,7 @@ public class SubscriptionEvent extends AbstractChannelEvent implements Replyable
      * @param communityGiftId    An optional identifier that links individual subscriptions with a community gift event.
      */
     @ApiStatus.Internal
-    public SubscriptionEvent(IRCMessageEvent event, EventChannel channel, EventUser user, String subPlan, Optional<String> message, Integer months, Boolean gifted, EventUser giftedBy, Integer subStreak, Integer giftMonths, Integer multiMonthDuration, Integer multiMonthTenure, List<AutoModFlag> flags, String communityGiftId) {
+    public SubscriptionEvent(IRCMessageEvent event, EventChannel channel, EventUser user, String subPlan, Optional<String> message, Integer months, Boolean gifted, EventUser giftedBy, Boolean isFreeTrial, Integer subStreak, Integer giftMonths, Integer multiMonthDuration, Integer multiMonthTenure, List<AutoModFlag> flags, String communityGiftId) {
         super(channel);
         this.messageEvent = event;
         this.user = user;
@@ -136,6 +149,7 @@ public class SubscriptionEvent extends AbstractChannelEvent implements Replyable
         this.message = message;
         this.months = months;
         this.gifted = gifted;
+        this.isFreeTrial = isFreeTrial;
         this.giftedBy = giftedBy;
         this.communityGiftId = communityGiftId;
         this.subStreak = subStreak;

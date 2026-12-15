@@ -20,6 +20,7 @@ import com.github.twitch4j.eventsub.domain.chat.Fragment;
 import com.github.twitch4j.eventsub.domain.chat.Message;
 import com.github.twitch4j.eventsub.domain.chat.NoticeType;
 import com.github.twitch4j.eventsub.domain.chat.Resubscription;
+import com.github.twitch4j.eventsub.domain.chat.Subscription;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -311,7 +312,7 @@ public class EventSubEventTest {
     @DisplayName("Deserialize ChannelSubscribeEvent")
     public void deserializeComplexUserChannelEvent2() {
         ChannelSubscribeEvent event = jsonToObject(
-            "{\"user_id\":\"1234\",\"user_name\":\"cool_user\",\"broadcaster_user_id\":\"1337\",\"broadcaster_user_name\":\"cooler_user\",\"tier\":\"1000\",\"is_gift\":false}",
+            "{\"user_id\":\"1234\",\"user_name\":\"cool_user\",\"broadcaster_user_id\":\"1337\",\"broadcaster_user_name\":\"cooler_user\",\"tier\":\"1000\",\"is_gift\":false,\"is_free_trial\":true}",
             ChannelSubscribeEvent.class
         );
 
@@ -321,6 +322,22 @@ public class EventSubEventTest {
         assertEquals("cooler_user", event.getBroadcasterUserName());
         assertEquals(SubscriptionPlan.TIER1, event.getTier());
         assertEquals(false, event.isGift());
+        assertEquals(true, event.isFreeTrial());
+    }
+
+    @Test
+    @DisplayName("Deserialize ChannelUnsubscribeEvent with free trial")
+    public void deserializeChannelUnsubscribeFreeTrial() {
+        ChannelUnsubscribeEvent event = jsonToObject(
+            "{\"user_id\":\"1234\",\"user_login\":\"cool_user\",\"user_name\":\"cool_user\",\"broadcaster_user_id\":\"1337\",\"broadcaster_user_login\":\"cooler_user\",\"broadcaster_user_name\":\"cooler_user\",\"tier\":\"1000\",\"is_gift\":false,\"is_free_trial\":true}",
+            ChannelUnsubscribeEvent.class
+        );
+
+        assertEquals("1234", event.getUserId());
+        assertEquals("1337", event.getBroadcasterUserId());
+        assertEquals(SubscriptionPlan.TIER1, event.getTier());
+        assertEquals(false, event.isGift());
+        assertEquals(true, event.isFreeTrial());
     }
 
     @Test
@@ -477,7 +494,7 @@ public class EventSubEventTest {
     @DisplayName("Deserialize ChannelChatNotificationEvent where notice_type is resub")
     public void deserializeChatPrimeResub() {
         ChannelChatNotificationEvent event = jsonToObject(
-            "{\"broadcaster_user_id\":\"207813352\",\"broadcaster_user_login\":\"hasanabi\",\"broadcaster_user_name\":\"HasanAbi\",\"chatter_user_id\":\"47525664\",\"chatter_user_login\":\"deetmonster\",\"chatter_user_name\":\"deetmonster\",\"chatter_is_anonymous\":false,\"color\":\"#0000FF\",\"system_message\":\"deetmonster subscribed with Prime. They've subscribed for 50 months, currently on a 12 month streak!\",\"message_id\":\"2e96f15c-db41-45f6-8e76-1d773ef3c47f\",\"message\":{\"text\":\"\",\"fragments\":[]},\"notice_type\":\"resub\",\"sub\":null,\"resub\":{\"cumulative_months\":50,\"duration_months\":0,\"streak_months\":12,\"sub_tier\":\"1000\",\"is_prime\":true,\"is_gift\":false,\"gifter_is_anonymous\":null,\"gifter_user_id\":null,\"gifter_user_name\":null,\"gifter_user_login\":null},\"sub_gift\":null,\"community_sub_gift\":null,\"gift_paid_upgrade\":null,\"prime_paid_upgrade\":null,\"pay_it_forward\":null,\"raid\":null,\"unraid\":null,\"announcement\":null,\"bits_badge_tier\":null,\"charity_donation\":null}",
+            "{\"broadcaster_user_id\":\"207813352\",\"broadcaster_user_login\":\"hasanabi\",\"broadcaster_user_name\":\"HasanAbi\",\"chatter_user_id\":\"47525664\",\"chatter_user_login\":\"deetmonster\",\"chatter_user_name\":\"deetmonster\",\"chatter_is_anonymous\":false,\"color\":\"#0000FF\",\"system_message\":\"deetmonster subscribed with Prime. They've subscribed for 50 months, currently on a 12 month streak!\",\"message_id\":\"2e96f15c-db41-45f6-8e76-1d773ef3c47f\",\"message\":{\"text\":\"\",\"fragments\":[]},\"notice_type\":\"resub\",\"sub\":null,\"resub\":{\"cumulative_months\":50,\"duration_months\":0,\"streak_months\":12,\"sub_tier\":\"1000\",\"is_prime\":true,\"is_gift\":false,\"is_free_trial\":false,\"gifter_is_anonymous\":null,\"gifter_user_id\":null,\"gifter_user_name\":null,\"gifter_user_login\":null},\"sub_gift\":null,\"community_sub_gift\":null,\"gift_paid_upgrade\":null,\"prime_paid_upgrade\":null,\"pay_it_forward\":null,\"raid\":null,\"unraid\":null,\"announcement\":null,\"bits_badge_tier\":null,\"charity_donation\":null}",
             ChannelChatNotificationEvent.class
         );
 
@@ -494,6 +511,23 @@ public class EventSubEventTest {
         assertEquals(SubscriptionPlan.TIER1, resub.getSubTier());
         assertTrue(resub.isPrime());
         assertFalse(resub.isGift());
+        assertEquals(false, resub.isFreeTrial());
+    }
+
+    @Test
+    @DisplayName("Deserialize ChannelChatNotificationEvent where notice_type is free-trial sub")
+    public void deserializeChatFreeTrialSub() {
+        ChannelChatNotificationEvent event = jsonToObject(
+            "{\"broadcaster_user_id\":\"1337\",\"broadcaster_user_login\":\"cooler_user\",\"broadcaster_user_name\":\"cooler_user\",\"chatter_user_id\":\"1234\",\"chatter_user_login\":\"cool_user\",\"chatter_user_name\":\"cool_user\",\"chatter_is_anonymous\":false,\"color\":\"\",\"system_message\":\"cool_user is starting a free trial!\",\"message_id\":\"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\"message\":{\"text\":\"\",\"fragments\":[]},\"notice_type\":\"sub\",\"sub\":{\"sub_tier\":\"1000\",\"is_prime\":false,\"duration_months\":1,\"is_free_trial\":true},\"resub\":null,\"sub_gift\":null,\"community_sub_gift\":null,\"gift_paid_upgrade\":null,\"prime_paid_upgrade\":null,\"pay_it_forward\":null,\"raid\":null,\"unraid\":null,\"announcement\":null,\"bits_badge_tier\":null,\"charity_donation\":null}",
+            ChannelChatNotificationEvent.class
+        );
+
+        assertEquals(NoticeType.SUB, event.getNoticeType());
+        Subscription sub = event.getSub();
+        assertNotNull(sub);
+        assertEquals(SubscriptionPlan.TIER1, sub.getSubTier());
+        assertEquals(false, sub.isPrime());
+        assertEquals(true, sub.isFreeTrial());
     }
 
     @Test
